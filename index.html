@@ -1,0 +1,379 @@
+<!DOCTYPE html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Case of the Midnight Clock</title>
+    <style>
+      :root {
+        --bg: #07111f;
+        --panel: #13233a;
+        --text: #f2f7ff;
+        --accent: #ffbb33;
+        --accent-2: #4ecdc4;
+        --danger: #ff6b6b;
+      }
+
+      * { box-sizing: border-box; }
+      body {
+        margin: 0;
+        font-family: "Trebuchet MS", "Segoe UI", sans-serif;
+        color: var(--text);
+        background: linear-gradient(135deg, #07111f, #162c48);
+        min-height: 100vh;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        padding: 24px;
+      }
+
+      .game {
+        width: min(980px, 100%);
+        background: rgba(19, 35, 58, 0.94);
+        border: 1px solid rgba(255,255,255,0.12);
+        border-radius: 20px;
+        box-shadow: 0 25px 80px rgba(0,0,0,0.35);
+        overflow: hidden;
+      }
+
+      header {
+        background: linear-gradient(90deg, #213a5c, #0d1a2d);
+        padding: 24px 28px;
+      }
+
+      h1 {
+        margin: 0 0 6px;
+        font-size: clamp(1.6rem, 2.3vw, 2.3rem);
+      }
+
+      .subtitle {
+        margin: 0;
+        color: #cfe1ff;
+        line-height: 1.5;
+      }
+
+      .content {
+        padding: 24px 28px 28px;
+        display: grid;
+        gap: 18px;
+      }
+
+      .panel {
+        background: rgba(255,255,255,0.05);
+        border: 1px solid rgba(255,255,255,0.08);
+        border-radius: 16px;
+        padding: 16px 18px;
+      }
+
+      .panel h2 {
+        margin: 0 0 10px;
+        font-size: 1rem;
+        color: var(--accent);
+        text-transform: uppercase;
+        letter-spacing: 0.14em;
+      }
+
+      .story {
+        font-size: 1.02rem;
+        line-height: 1.7;
+        margin: 0;
+      }
+
+      .status-row {
+        display: flex;
+        justify-content: space-between;
+        gap: 12px;
+        flex-wrap: wrap;
+      }
+
+      .status-pill {
+        display: inline-flex;
+        align-items: center;
+        gap: 8px;
+        padding: 8px 12px;
+        border-radius: 999px;
+        background: rgba(255,255,255,0.08);
+        font-size: 0.95rem;
+      }
+
+      .actions {
+        display: grid;
+        gap: 10px;
+        grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+      }
+
+      button {
+        border: none;
+        border-radius: 12px;
+        padding: 12px 14px;
+        font-size: 1rem;
+        cursor: pointer;
+        color: var(--text);
+        background: var(--panel);
+        transition: transform 140ms ease, background 140ms ease;
+      }
+
+      button:hover {
+        transform: translateY(-1px);
+        background: #1c3855;
+      }
+
+      button.primary {
+        background: linear-gradient(135deg, var(--accent), #ff7d00);
+        color: #1a0f00;
+        font-weight: 700;
+      }
+
+      button.success {
+        background: linear-gradient(135deg, var(--accent-2), #2f8f87);
+      }
+
+      button.danger {
+        background: linear-gradient(135deg, var(--danger), #b23b3b);
+      }
+
+      .evidence-list {
+        margin: 8px 0 0;
+        padding-left: 18px;
+        line-height: 1.7;
+      }
+
+      .log {
+        min-height: 54px;
+        font-size: 1rem;
+        line-height: 1.7;
+      }
+
+      .small {
+        font-size: 0.95rem;
+        color: #cfe1ff;
+      }
+
+      @media (max-width: 680px) {
+        body { padding: 12px; }
+        .content { padding: 18px; }
+        .actions { grid-template-columns: 1fr; }
+      }
+    </style>
+  </head>
+  <body>
+    <main class="game">
+      <header>
+        <h1>Case of the Midnight Clock</h1>
+        <p class="subtitle">A jewel vanished from the Moonlight Museum at 11:58 PM. The clock stopped. The suspects are smiling. You are the detective.</p>
+      </header>
+
+      <section class="content">
+        <div class="panel">
+          <div class="status-row">
+            <div class="status-pill">🕵️ Case: <strong id="case-state">Open</strong></div>
+            <div class="status-pill">🧩 Evidence: <strong id="evidence-count">0</strong></div>
+            <div class="status-pill">🎯 Suspects questioned: <strong id="suspect-count">0</strong></div>
+          </div>
+        </div>
+
+        <div class="panel">
+          <h2>Detective log</h2>
+          <p id="log" class="log">The museum vault is silent, but the air still smells faintly of lavender and ozone. Choose an action to begin the investigation.</p>
+        </div>
+
+        <div class="panel">
+          <h2>Actions</h2>
+          <div class="actions">
+            <button id="inspect-btn" class="primary">Inspect the crime scene</button>
+            <button id="suspects-btn">Question suspects</button>
+            <button id="accuse-btn" class="danger">Make an accusation</button>
+            <button id="restart-btn" class="success">Start over</button>
+          </div>
+        </div>
+
+        <div class="panel">
+          <h2>Evidence board</h2>
+          <ul id="evidence-list" class="evidence-list">
+            <li>No clues collected yet.</li>
+          </ul>
+        </div>
+
+        <div class="panel">
+          <h2>Current suspects</h2>
+          <div id="suspect-area" class="small">Select “Question suspects” to interview the museum staff.</div>
+        </div>
+      </section>
+    </main>
+
+    <script>
+      const state = {
+        clues: [],
+        interviewed: [],
+        activeCase: 'Open',
+        accusationUsed: false,
+      };
+
+      const suspects = [
+        {
+          name: 'Mara Quill',
+          role: 'Head Gardener',
+          intro: 'Mara insists she was tending the greenhouse. Her boots are muddy, but the mud is from the rose beds outside the museum.',
+          clue: 'The trail at the scene is too neat to match gardening mud.',
+        },
+        {
+          name: 'Luca Vale',
+          role: 'Violinist',
+          intro: 'Luca claims he was practicing in the courtyard. A faint rosin dust clings to the broken display case.',
+          clue: 'The dust is from the museum’s antique display wax, not a violin bow.',
+        },
+        {
+          name: 'Professor Bell',
+          role: 'Curator',
+          intro: 'Professor Bell says the exhibit was secured at 11:45 PM. He keeps the museum master key in a velvet pouch.',
+          clue: 'The missing brass key is gone from his pouch, and the clock charm matches the keyring.',
+        },
+      ];
+
+      const logEl = document.getElementById('log');
+      const evidenceListEl = document.getElementById('evidence-list');
+      const suspectAreaEl = document.getElementById('suspect-area');
+      const evidenceCountEl = document.getElementById('evidence-count');
+      const suspectCountEl = document.getElementById('suspect-count');
+      const caseStateEl = document.getElementById('case-state');
+      const inspectBtn = document.getElementById('inspect-btn');
+      const suspectsBtn = document.getElementById('suspects-btn');
+      const accuseBtn = document.getElementById('accuse-btn');
+      const restartBtn = document.getElementById('restart-btn');
+
+      function updateUI() {
+        evidenceCountEl.textContent = state.clues.length;
+        suspectCountEl.textContent = state.interviewed.length;
+        caseStateEl.textContent = state.activeCase;
+        evidenceListEl.innerHTML = state.clues.length
+          ? state.clues.map((clue) => `<li>${clue}</li>`).join('')
+          : '<li>No clues collected yet.</li>';
+
+        if (state.clues.length >= 3 && !state.activeCase.includes('Solved')) {
+          accuseBtn.disabled = false;
+          accuseBtn.textContent = 'Make an accusation';
+        } else {
+          accuseBtn.disabled = true;
+          accuseBtn.textContent = 'Collect more clues first';
+        }
+      }
+
+      function addClue(text) {
+        if (!state.clues.includes(text)) {
+          state.clues.push(text);
+        }
+      }
+
+      function setLog(text) {
+        logEl.textContent = text;
+      }
+
+      function renderSuspects() {
+        if (state.interviewed.length === 0) {
+          suspectAreaEl.innerHTML = 'No interviews yet. Question the suspects to learn who had the best opportunity.';
+          return;
+        }
+
+        const html = suspects
+          .map((suspect) => {
+            const done = state.interviewed.includes(suspect.name);
+            return `<div style="margin-top:8px; padding:8px 10px; border-radius:10px; background:rgba(255,255,255,0.06);">${suspect.name} — ${suspect.role}${done ? ' ✅' : ''}</div>`;
+          })
+          .join('');
+
+        suspectAreaEl.innerHTML = html;
+      }
+
+      function showSuspectPanel() {
+        suspectAreaEl.innerHTML = suspects
+          .map((suspect) => {
+            const done = state.interviewed.includes(suspect.name);
+            return `<button style="display:block; width:100%; margin-bottom:8px; text-align:left;" data-suspect="${suspect.name}" ${done ? 'disabled' : ''}>${suspect.name} — ${suspect.role}</button>`;
+          })
+          .join('');
+
+        suspectAreaEl.querySelectorAll('button[data-suspect]').forEach((button) => {
+          button.addEventListener('click', () => questionSuspect(button.dataset.suspect));
+        });
+      }
+
+      function inspectScene() {
+        addClue('A brass clock charm lies under the shattered display case.');
+        addClue('The museum clock stopped at 11:58 PM, just before the theft.');
+        setLog('The crime scene is a mess of shattered glass and a single brass clock charm. Someone was in a hurry and knew the clock was about to fail.');
+        state.activeCase = 'Clues gathered';
+        updateUI();
+        renderSuspects();
+      }
+
+      function questionSuspect(name) {
+        const suspect = suspects.find((entry) => entry.name === name);
+        if (!suspect || state.interviewed.includes(name)) return;
+
+        state.interviewed.push(name);
+        addClue(`Interviewed ${suspect.name}: ${suspect.clue}`);
+
+        if (name === 'Professor Bell') {
+          setLog(`Professor Bell blinks hard and says, “The exhibit was locked. I did not hear the alarm.” The missing brass key is the strongest lead yet.`);
+        } else {
+          setLog(`${suspect.name} offers a statement: ${suspect.intro}`);
+        }
+
+        state.activeCase = 'Investigation in progress';
+        updateUI();
+        renderSuspects();
+      }
+
+      function accuse() {
+        if (state.clues.length < 3) {
+          setLog('You need more evidence before making a serious accusation.');
+          return;
+        }
+
+        if (state.accusationUsed) {
+          setLog('The case is already closed. Start over to play again.');
+          return;
+        }
+
+        const options = suspects.map((suspect) => `<button class="danger" data-accuse="${suspect.name}">${suspect.name}</button>`).join('');
+        suspectAreaEl.innerHTML = `<div style="display:grid; gap:8px;">${options}</div>`;
+        suspectAreaEl.querySelectorAll('button[data-accuse]').forEach((button) => {
+          button.addEventListener('click', () => resolveAccusation(button.dataset.accuse));
+        });
+        setLog('Choose the person you believe stole the jewel.');
+        state.accusationUsed = true;
+      }
+
+      function resolveAccusation(name) {
+        if (name === 'Professor Bell') {
+          state.activeCase = 'Solved';
+          setLog('Correct. Professor Bell used the master key, stopped the clock, and vanished with the jewel before the alarm could chirp. The museum is safe again.');
+          suspectAreaEl.innerHTML = '<strong>Case closed.</strong> The culprit was Professor Bell.';
+        } else {
+          state.activeCase = 'Wrong suspect';
+          setLog('The suspect has a solid alibi, and the jewel is still missing. The case is not solved.');
+          suspectAreaEl.innerHTML = '<strong>Wrong call.</strong> The culprit is still at large.';
+        }
+        updateUI();
+      }
+
+      inspectBtn.addEventListener('click', inspectScene);
+      suspectsBtn.addEventListener('click', showSuspectPanel);
+      accuseBtn.addEventListener('click', accuse);
+      restartBtn.addEventListener('click', () => {
+        Object.assign(state, {
+          clues: [],
+          interviewed: [],
+          activeCase: 'Open',
+          accusationUsed: false,
+        });
+        setLog('The museum vault is silent, but the air still smells faintly of lavender and ozone. Choose an action to begin the investigation.');
+        updateUI();
+        renderSuspects();
+      });
+
+      updateUI();
+      renderSuspects();
+    </script>
+  </body>
+</html>
