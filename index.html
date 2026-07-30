@@ -21,19 +21,17 @@
         color: var(--text);
         background: linear-gradient(135deg, #07111f, #162c48);
         min-height: 100vh;
-        display: flex;
-        align-items: center;
-        justify-content: center;
         padding: 24px;
       }
 
       .game {
-        width: min(980px, 100%);
-        background: rgba(19, 35, 58, 0.94);
+        width: min(1100px, 100%);
+        margin: 0 auto;
+        background: rgba(19, 35, 58, 0.95);
         border: 1px solid rgba(255,255,255,0.12);
-        border-radius: 20px;
-        box-shadow: 0 25px 80px rgba(0,0,0,0.35);
+        border-radius: 22px;
         overflow: hidden;
+        box-shadow: 0 25px 80px rgba(0,0,0,0.35);
       }
 
       header {
@@ -41,22 +39,9 @@
         padding: 24px 28px;
       }
 
-      h1 {
-        margin: 0 0 6px;
-        font-size: clamp(1.6rem, 2.3vw, 2.3rem);
-      }
-
-      .subtitle {
-        margin: 0;
-        color: #cfe1ff;
-        line-height: 1.5;
-      }
-
-      .content {
-        padding: 24px 28px 28px;
-        display: grid;
-        gap: 18px;
-      }
+      h1 { margin: 0 0 8px; font-size: clamp(1.7rem, 2.4vw, 2.5rem); }
+      .subtitle { margin: 0; color: #cfe1ff; line-height: 1.6; }
+      .content { padding: 24px 28px 28px; display: grid; gap: 16px; }
 
       .panel {
         background: rgba(255,255,255,0.05);
@@ -73,19 +58,7 @@
         letter-spacing: 0.14em;
       }
 
-      .story {
-        font-size: 1.02rem;
-        line-height: 1.7;
-        margin: 0;
-      }
-
-      .status-row {
-        display: flex;
-        justify-content: space-between;
-        gap: 12px;
-        flex-wrap: wrap;
-      }
-
+      .status-row { display: flex; justify-content: space-between; gap: 12px; flex-wrap: wrap; }
       .status-pill {
         display: inline-flex;
         align-items: center;
@@ -99,7 +72,7 @@
       .actions {
         display: grid;
         gap: 10px;
-        grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+        grid-template-columns: repeat(auto-fit, minmax(190px, 1fr));
       }
 
       button {
@@ -107,47 +80,29 @@
         border-radius: 12px;
         padding: 12px 14px;
         font-size: 1rem;
-        cursor: pointer;
         color: var(--text);
         background: var(--panel);
+        cursor: pointer;
         transition: transform 140ms ease, background 140ms ease;
       }
 
-      button:hover {
-        transform: translateY(-1px);
-        background: #1c3855;
-      }
+      button:hover { transform: translateY(-1px); background: #1c3855; }
+      button.primary { background: linear-gradient(135deg, var(--accent), #ff7d00); color: #1a0f00; font-weight: 700; }
+      button.success { background: linear-gradient(135deg, var(--accent-2), #2f8f87); }
+      button.danger { background: linear-gradient(135deg, var(--danger), #b23b3b); }
+      button:disabled { opacity: 0.6; cursor: not-allowed; transform: none; }
 
-      button.primary {
-        background: linear-gradient(135deg, var(--accent), #ff7d00);
-        color: #1a0f00;
-        font-weight: 700;
+      .activity-grid { display: grid; gap: 10px; grid-template-columns: repeat(auto-fit, minmax(220px, 1fr)); }
+      .activity-card {
+        background: rgba(255,255,255,0.05);
+        border: 1px solid rgba(255,255,255,0.08);
+        border-radius: 12px;
+        padding: 12px;
       }
-
-      button.success {
-        background: linear-gradient(135deg, var(--accent-2), #2f8f87);
-      }
-
-      button.danger {
-        background: linear-gradient(135deg, var(--danger), #b23b3b);
-      }
-
-      .evidence-list {
-        margin: 8px 0 0;
-        padding-left: 18px;
-        line-height: 1.7;
-      }
-
-      .log {
-        min-height: 54px;
-        font-size: 1rem;
-        line-height: 1.7;
-      }
-
-      .small {
-        font-size: 0.95rem;
-        color: #cfe1ff;
-      }
+      .activity-card strong { display: block; margin-bottom: 6px; }
+      .small { color: #cfe1ff; font-size: 0.95rem; line-height: 1.6; }
+      .log { min-height: 70px; line-height: 1.7; font-size: 1rem; }
+      .evidence-list { margin: 8px 0 0; padding-left: 18px; line-height: 1.7; }
 
       @media (max-width: 680px) {
         body { padding: 12px; }
@@ -160,7 +115,7 @@
     <main class="game">
       <header>
         <h1>Case of the Midnight Clock</h1>
-        <p class="subtitle">A jewel vanished from the Moonlight Museum at 11:58 PM. The clock stopped. The suspects are smiling. You are the detective.</p>
+        <p class="subtitle">The Moonlight Museum has been robbed, the clock has stopped, and the city’s best detective is already one step behind the culprit. Follow the clues across the museum, question the staff, and expose the thief.</p>
       </header>
 
       <section class="content">
@@ -168,23 +123,30 @@
           <div class="status-row">
             <div class="status-pill">🕵️ Case: <strong id="case-state">Open</strong></div>
             <div class="status-pill">🧩 Evidence: <strong id="evidence-count">0</strong></div>
+            <div class="status-pill">🏛️ Rooms explored: <strong id="room-count">0</strong></div>
             <div class="status-pill">🎯 Suspects questioned: <strong id="suspect-count">0</strong></div>
           </div>
         </div>
 
         <div class="panel">
           <h2>Detective log</h2>
-          <p id="log" class="log">The museum vault is silent, but the air still smells faintly of lavender and ozone. Choose an action to begin the investigation.</p>
+          <p id="log" class="log">The museum vault is still, but the air carries a faint smell of lavender, ozone, and old varnish. Your first move matters.</p>
         </div>
 
         <div class="panel">
           <h2>Actions</h2>
           <div class="actions">
-            <button id="inspect-btn" class="primary">Inspect the crime scene</button>
+            <button id="inspect-btn" class="primary">Investigate a room</button>
             <button id="suspects-btn">Question suspects</button>
+            <button id="cross-btn">Cross-reference clues</button>
             <button id="accuse-btn" class="danger">Make an accusation</button>
             <button id="restart-btn" class="success">Start over</button>
           </div>
+        </div>
+
+        <div class="panel">
+          <h2>Investigation focus</h2>
+          <div id="activity-area" class="activity-grid"></div>
         </div>
 
         <div class="panel">
@@ -195,8 +157,8 @@
         </div>
 
         <div class="panel">
-          <h2>Current suspects</h2>
-          <div id="suspect-area" class="small">Select “Question suspects” to interview the museum staff.</div>
+          <h2>Case notes</h2>
+          <div id="notes-area" class="small">Inspect rooms and interview suspects to build a complete case.</div>
         </div>
       </section>
     </main>
@@ -205,57 +167,111 @@
       const state = {
         clues: [],
         interviewed: [],
+        roomsVisited: [],
         activeCase: 'Open',
         accusationUsed: false,
+        crossReferenced: false,
       };
+
+      const rooms = [
+        {
+          id: 'grand-hall',
+          name: 'Grand Hall',
+          blurb: 'The shattered display case glitters under moonlight.',
+          clue: 'A ribbon of blue ink marks the floor near the stolen jewel case.',
+          detail: 'The ink is fresh and smells faintly of the curator’s fountain pen.'
+        },
+        {
+          id: 'clock-tower',
+          name: 'Clock Tower',
+          blurb: 'The broken clock face is frozen at 11:58 PM.',
+          clue: 'The clock was stopped with a brass key that matches the museum’s special ring.',
+          detail: 'A tiny notch on the gear seems to have been made by a very precise hand.'
+        },
+        {
+          id: 'greenhouse',
+          name: 'Greenhouse',
+          blurb: 'Rose petals and damp soil trail across the floor.',
+          clue: 'A smear of rose pollen and a single muddy boot print were found beside the service door.',
+          detail: 'The print is too neat to be from the garden beds outside the museum.'
+        },
+        {
+          id: 'archive-room',
+          name: 'Archive Room',
+          blurb: 'Paper files and velvet boxes are neatly stacked in the moonlight.',
+          clue: 'A torn exhibit schedule lists the jewel’s transfer to the vault at 11:45 PM.',
+          detail: 'The schedule was altered with a line written in the margin: “No alarm. No witnesses.”'
+        }
+      ];
 
       const suspects = [
         {
           name: 'Mara Quill',
           role: 'Head Gardener',
-          intro: 'Mara insists she was tending the greenhouse. Her boots are muddy, but the mud is from the rose beds outside the museum.',
-          clue: 'The trail at the scene is too neat to match gardening mud.',
+          intro: 'Mara insists she was tending the greenhouse and says the service door was unlocked when she passed it.',
+          clue: 'The rose pollen proves she was near the inner hall, but not necessarily the thief.',
+          note: 'She had access to the service corridor, but the muddy trail doesn’t match her boots.'
         },
         {
           name: 'Luca Vale',
           role: 'Violinist',
-          intro: 'Luca claims he was practicing in the courtyard. A faint rosin dust clings to the broken display case.',
-          clue: 'The dust is from the museum’s antique display wax, not a violin bow.',
+          intro: 'Luca says he played in the courtyard and heard a soft metallic click near the vault.',
+          clue: 'A faint dust of antique display wax clings to the broken case, which only appears when a display is handled with care.',
+          note: 'He was near the museum, but his alibi does not explain the missing key.'
         },
         {
           name: 'Professor Bell',
           role: 'Curator',
-          intro: 'Professor Bell says the exhibit was secured at 11:45 PM. He keeps the museum master key in a velvet pouch.',
-          clue: 'The missing brass key is gone from his pouch, and the clock charm matches the keyring.',
+          intro: 'Professor Bell claims the exhibit was secured at 11:45 PM and that only he possessed the master key.',
+          clue: 'The missing brass key is gone from his velvet pouch, and the clock charm matches the keyring exactly.',
+          note: 'He had the opportunity, the access, and the knowledge to stop the clock at the perfect minute.'
         },
+        {
+          name: 'June Mercer',
+          role: 'Night Security Guard',
+          intro: 'June says she checked the corridor at 11:50 PM and saw no one in the east wing.',
+          clue: 'Her logbook has a blank page torn from it, and the missing entry aligns with the theft window.',
+          note: 'She is the only one who could have seen the culprit pass through the corridor without raising alarm.'
+        }
       ];
 
       const logEl = document.getElementById('log');
       const evidenceListEl = document.getElementById('evidence-list');
-      const suspectAreaEl = document.getElementById('suspect-area');
+      const activityAreaEl = document.getElementById('activity-area');
+      const notesAreaEl = document.getElementById('notes-area');
       const evidenceCountEl = document.getElementById('evidence-count');
       const suspectCountEl = document.getElementById('suspect-count');
+      const roomCountEl = document.getElementById('room-count');
       const caseStateEl = document.getElementById('case-state');
       const inspectBtn = document.getElementById('inspect-btn');
       const suspectsBtn = document.getElementById('suspects-btn');
+      const crossBtn = document.getElementById('cross-btn');
       const accuseBtn = document.getElementById('accuse-btn');
       const restartBtn = document.getElementById('restart-btn');
 
       function updateUI() {
         evidenceCountEl.textContent = state.clues.length;
         suspectCountEl.textContent = state.interviewed.length;
+        roomCountEl.textContent = state.roomsVisited.length;
         caseStateEl.textContent = state.activeCase;
+
         evidenceListEl.innerHTML = state.clues.length
           ? state.clues.map((clue) => `<li>${clue}</li>`).join('')
           : '<li>No clues collected yet.</li>';
 
-        if (state.clues.length >= 3 && !state.activeCase.includes('Solved')) {
+        if (state.crossReferenced) {
           accuseBtn.disabled = false;
           accuseBtn.textContent = 'Make an accusation';
         } else {
           accuseBtn.disabled = true;
-          accuseBtn.textContent = 'Collect more clues first';
+          accuseBtn.textContent = 'Cross-reference clues first';
         }
+
+        const progress = [];
+        if (state.roomsVisited.length > 0) progress.push(`${state.roomsVisited.length} rooms inspected`);
+        if (state.interviewed.length > 0) progress.push(`${state.interviewed.length} interviews complete`);
+        if (state.crossReferenced) progress.push('clues cross-referenced');
+        notesAreaEl.innerHTML = progress.length ? progress.join(' • ') : 'Inspect rooms and interview suspects to build a complete case.';
       }
 
       function addClue(text) {
@@ -268,42 +284,39 @@
         logEl.textContent = text;
       }
 
-      function renderSuspects() {
-        if (state.interviewed.length === 0) {
-          suspectAreaEl.innerHTML = 'No interviews yet. Question the suspects to learn who had the best opportunity.';
-          return;
-        }
+      function renderRoomOptions() {
+        activityAreaEl.innerHTML = '<div class="activity-grid">' + rooms.map((room) => {
+          const visited = state.roomsVisited.includes(room.id);
+          return `<div class="activity-card"><strong>${room.name}</strong><div class="small">${room.blurb}</div>${visited ? '<div class="small">✓ Explored</div>' : '<button data-room="' + room.id + '">Inspect this room</button>'}</div>`;
+        }).join('') + '</div>';
 
-        const html = suspects
-          .map((suspect) => {
-            const done = state.interviewed.includes(suspect.name);
-            return `<div style="margin-top:8px; padding:8px 10px; border-radius:10px; background:rgba(255,255,255,0.06);">${suspect.name} — ${suspect.role}${done ? ' ✅' : ''}</div>`;
-          })
-          .join('');
-
-        suspectAreaEl.innerHTML = html;
+        activityAreaEl.querySelectorAll('button[data-room]').forEach((button) => {
+          button.addEventListener('click', () => inspectRoom(button.dataset.room));
+        });
       }
 
-      function showSuspectPanel() {
-        suspectAreaEl.innerHTML = suspects
-          .map((suspect) => {
-            const done = state.interviewed.includes(suspect.name);
-            return `<button style="display:block; width:100%; margin-bottom:8px; text-align:left;" data-suspect="${suspect.name}" ${done ? 'disabled' : ''}>${suspect.name} — ${suspect.role}</button>`;
-          })
-          .join('');
+      function renderSuspectOptions() {
+        activityAreaEl.innerHTML = '<div class="activity-grid">' + suspects.map((suspect) => {
+          const interviewed = state.interviewed.includes(suspect.name);
+          return `<div class="activity-card"><strong>${suspect.name}</strong><div class="small">${suspect.role}</div>${interviewed ? '<div class="small">✓ Interviewed</div>' : '<button data-suspect="' + suspect.name + '">Question them</button>'}</div>`;
+        }).join('') + '</div>';
 
-        suspectAreaEl.querySelectorAll('button[data-suspect]').forEach((button) => {
+        activityAreaEl.querySelectorAll('button[data-suspect]').forEach((button) => {
           button.addEventListener('click', () => questionSuspect(button.dataset.suspect));
         });
       }
 
-      function inspectScene() {
-        addClue('A brass clock charm lies under the shattered display case.');
-        addClue('The museum clock stopped at 11:58 PM, just before the theft.');
-        setLog('The crime scene is a mess of shattered glass and a single brass clock charm. Someone was in a hurry and knew the clock was about to fail.');
-        state.activeCase = 'Clues gathered';
+      function inspectRoom(roomId) {
+        const room = rooms.find((entry) => entry.id === roomId);
+        if (!room || state.roomsVisited.includes(roomId)) return;
+
+        state.roomsVisited.push(roomId);
+        addClue(room.clue);
+        addClue(room.detail);
+        setLog(`You search the ${room.name}. ${room.detail}`);
+        state.activeCase = 'Exploring the museum';
         updateUI();
-        renderSuspects();
+        renderRoomOptions();
       }
 
       function questionSuspect(name) {
@@ -311,22 +324,30 @@
         if (!suspect || state.interviewed.includes(name)) return;
 
         state.interviewed.push(name);
-        addClue(`Interviewed ${suspect.name}: ${suspect.clue}`);
+        addClue(suspect.clue);
+        addClue(suspect.note);
+        setLog(`${suspect.name} speaks: ${suspect.intro}`);
+        state.activeCase = 'Building the case';
+        updateUI();
+        renderSuspectOptions();
+      }
 
-        if (name === 'Professor Bell') {
-          setLog(`Professor Bell blinks hard and says, “The exhibit was locked. I did not hear the alarm.” The missing brass key is the strongest lead yet.`);
-        } else {
-          setLog(`${suspect.name} offers a statement: ${suspect.intro}`);
+      function crossReference() {
+        if (state.roomsVisited.length < 3 || state.interviewed.length < 3) {
+          setLog('You need more room visits and witness interviews before the pattern becomes clear.');
+          return;
         }
 
-        state.activeCase = 'Investigation in progress';
+        state.crossReferenced = true;
+        addClue('The evidence points to someone who had both the key and the timing to stop the clock.');
+        setLog('The clues line up. The culprit must be someone who knew the schedule, possessed the key, and could move unnoticed through the east wing.');
+        state.activeCase = 'Case nearly solved';
         updateUI();
-        renderSuspects();
       }
 
       function accuse() {
-        if (state.clues.length < 3) {
-          setLog('You need more evidence before making a serious accusation.');
+        if (!state.crossReferenced) {
+          setLog('You still need to cross-reference the clues before naming the thief.');
           return;
         }
 
@@ -336,8 +357,8 @@
         }
 
         const options = suspects.map((suspect) => `<button class="danger" data-accuse="${suspect.name}">${suspect.name}</button>`).join('');
-        suspectAreaEl.innerHTML = `<div style="display:grid; gap:8px;">${options}</div>`;
-        suspectAreaEl.querySelectorAll('button[data-accuse]').forEach((button) => {
+        activityAreaEl.innerHTML = `<div class="activity-grid"><div class="activity-card"><strong>Choose the thief</strong><div class="small">Select the suspect you believe stole the jewel.</div>${options}</div></div>`;
+        activityAreaEl.querySelectorAll('button[data-accuse]').forEach((button) => {
           button.addEventListener('click', () => resolveAccusation(button.dataset.accuse));
         });
         setLog('Choose the person you believe stole the jewel.');
@@ -347,33 +368,36 @@
       function resolveAccusation(name) {
         if (name === 'Professor Bell') {
           state.activeCase = 'Solved';
-          setLog('Correct. Professor Bell used the master key, stopped the clock, and vanished with the jewel before the alarm could chirp. The museum is safe again.');
-          suspectAreaEl.innerHTML = '<strong>Case closed.</strong> The culprit was Professor Bell.';
+          setLog('Correct. Professor Bell used the master key, stopped the clock, and slipped the jewel away before anyone could question the midnight silence.');
+          activityAreaEl.innerHTML = '<div class="activity-card"><strong>Case closed</strong><div class="small">The culprit was Professor Bell.</div></div>';
         } else {
           state.activeCase = 'Wrong suspect';
-          setLog('The suspect has a solid alibi, and the jewel is still missing. The case is not solved.');
-          suspectAreaEl.innerHTML = '<strong>Wrong call.</strong> The culprit is still at large.';
+          setLog('That suspect does not fit the full pattern. The museum still holds its secret and the jewel is not recovered.');
+          activityAreaEl.innerHTML = '<div class="activity-card"><strong>Wrong call</strong><div class="small">The culprit remains hidden.</div></div>';
         }
         updateUI();
       }
 
-      inspectBtn.addEventListener('click', inspectScene);
-      suspectsBtn.addEventListener('click', showSuspectPanel);
+      inspectBtn.addEventListener('click', renderRoomOptions);
+      suspectsBtn.addEventListener('click', renderSuspectOptions);
+      crossBtn.addEventListener('click', crossReference);
       accuseBtn.addEventListener('click', accuse);
       restartBtn.addEventListener('click', () => {
         Object.assign(state, {
           clues: [],
           interviewed: [],
+          roomsVisited: [],
           activeCase: 'Open',
           accusationUsed: false,
+          crossReferenced: false,
         });
-        setLog('The museum vault is silent, but the air still smells faintly of lavender and ozone. Choose an action to begin the investigation.');
+        setLog('The museum vault is still, but the air carries a faint smell of lavender, ozone, and old varnish. Your first move matters.');
         updateUI();
-        renderSuspects();
+        renderRoomOptions();
       });
 
       updateUI();
-      renderSuspects();
+      renderRoomOptions();
     </script>
   </body>
 </html>
