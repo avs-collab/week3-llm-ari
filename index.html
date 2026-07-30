@@ -138,6 +138,7 @@
           <div class="actions">
             <button id="inspect-btn" class="primary">Investigate a room</button>
             <button id="suspects-btn">Question suspects</button>
+            <button id="lead-btn">Follow a lead</button>
             <button id="cross-btn">Cross-reference clues</button>
             <button id="accuse-btn" class="danger">Make an accusation</button>
             <button id="restart-btn" class="success">Start over</button>
@@ -171,6 +172,8 @@
         activeCase: 'Open',
         accusationUsed: false,
         crossReferenced: false,
+        leadStage: 0,
+        leadUnlocked: false,
       };
 
       const rooms = [
@@ -235,6 +238,27 @@
         }
       ];
 
+      const leads = [
+        {
+          id: 'passage',
+          title: 'Inspect the hidden passage',
+          description: 'A loose panel behind the archive shelves reveals a narrow service tunnel.',
+          clue: 'The tunnel leads straight to the vault and is lined with fresh dust from a recent trip.'
+        },
+        {
+          id: 'logs',
+          title: 'Review the security logs',
+          description: 'The guard’s logbook has a missing page, and the timestamps are suspiciously altered.',
+          clue: 'The altered entry places June in the east wing at the exact moment the clock stopped.'
+        },
+        {
+          id: 'desk',
+          title: 'Examine the curator’s desk',
+          description: 'A hidden memo beneath a stack of invoices mentions a “midnight change” to the exhibit schedule.',
+          clue: 'The note was written in the same blue ink that marked the floor in the Grand Hall.'
+        }
+      ];
+
       const logEl = document.getElementById('log');
       const evidenceListEl = document.getElementById('evidence-list');
       const activityAreaEl = document.getElementById('activity-area');
@@ -245,6 +269,7 @@
       const caseStateEl = document.getElementById('case-state');
       const inspectBtn = document.getElementById('inspect-btn');
       const suspectsBtn = document.getElementById('suspects-btn');
+      const leadBtn = document.getElementById('lead-btn');
       const crossBtn = document.getElementById('cross-btn');
       const accuseBtn = document.getElementById('accuse-btn');
       const restartBtn = document.getElementById('restart-btn');
@@ -270,6 +295,7 @@
         const progress = [];
         if (state.roomsVisited.length > 0) progress.push(`${state.roomsVisited.length} rooms inspected`);
         if (state.interviewed.length > 0) progress.push(`${state.interviewed.length} interviews complete`);
+        if (state.leadUnlocked) progress.push('leads followed');
         if (state.crossReferenced) progress.push('clues cross-referenced');
         notesAreaEl.innerHTML = progress.length ? progress.join(' • ') : 'Inspect rooms and interview suspects to build a complete case.';
       }
@@ -306,6 +332,16 @@
         });
       }
 
+      function renderLeadOptions() {
+        activityAreaEl.innerHTML = '<div class="activity-grid">' + leads.map((lead) => {
+          return `<div class="activity-card"><strong>${lead.title}</strong><div class="small">${lead.description}</div><button data-lead="' + lead.id + '">Pursue this lead</button></div>`;
+        }).join('') + '</div>';
+
+        activityAreaEl.querySelectorAll('button[data-lead]').forEach((button) => {
+          button.addEventListener('click', () => pursueLead(button.dataset.lead));
+        });
+      }
+
       function inspectRoom(roomId) {
         const room = rooms.find((entry) => entry.id === roomId);
         if (!room || state.roomsVisited.includes(roomId)) return;
@@ -332,15 +368,28 @@
         renderSuspectOptions();
       }
 
+      function pursueLead(leadId) {
+        const lead = leads.find((entry) => entry.id === leadId);
+        if (!lead) return;
+
+        state.leadStage += 1;
+        state.leadUnlocked = true;
+        addClue(lead.clue);
+        setLog(`${lead.title}. ${lead.description}`);
+        state.activeCase = 'Following a lead';
+        updateUI();
+        renderLeadOptions();
+      }
+
       function crossReference() {
-        if (state.roomsVisited.length < 3 || state.interviewed.length < 3) {
-          setLog('You need more room visits and witness interviews before the pattern becomes clear.');
+        if (state.roomsVisited.length < 3 || state.interviewed.length < 3 || !state.leadUnlocked) {
+          setLog('You need more room visits, more interviews, and at least one new lead before the pattern becomes clear.');
           return;
         }
 
         state.crossReferenced = true;
-        addClue('The evidence points to someone who had both the key and the timing to stop the clock.');
-        setLog('The clues line up. The culprit must be someone who knew the schedule, possessed the key, and could move unnoticed through the east wing.');
+        addClue('The evidence points to someone who knew the schedule, could access the vault, and had a reason to frame the curator.');
+        setLog('The clues line up. Someone in the museum used the hidden route and then altered the security record to make the curator look guilty.');
         state.activeCase = 'Case nearly solved';
         updateUI();
       }
@@ -366,13 +415,17 @@
       }
 
       function resolveAccusation(name) {
-        if (name === 'Professor Bell') {
+        if (name === 'June Mercer') {
           state.activeCase = 'Solved';
-          setLog('Correct. Professor Bell used the master key, stopped the clock, and slipped the jewel away before anyone could question the midnight silence.');
-          activityAreaEl.innerHTML = '<div class="activity-card"><strong>Case closed</strong><div class="small">The culprit was Professor Bell.</div></div>';
+          setLog('Correct. June Mercer used the hidden passage, altered the logbook, and framed Professor Bell so the theft would look like a crime of obsession.');
+          activityAreaEl.innerHTML = '<div class="activity-card"><strong>Case closed</strong><div class="small">The culprit was June Mercer, and the curator was the real victim of the plot.</div></div>';
+        } else if (name === 'Professor Bell') {
+          state.activeCase = 'Twist revealed';
+          setLog('Bell was a scapegoat. The real culprit was June Mercer, who staged the evidence and left the curator holding the blame.');
+          activityAreaEl.innerHTML = '<div class="activity-card"><strong>Twist revealed</strong><div class="small">You exposed the frame-up, but the thief slipped away with the jewel.</div></div>';
         } else {
           state.activeCase = 'Wrong suspect';
-          setLog('That suspect does not fit the full pattern. The museum still holds its secret and the jewel is not recovered.');
+          setLog('That suspect does not fit the full pattern. The hidden trail points elsewhere and the museum still hides its secret.');
           activityAreaEl.innerHTML = '<div class="activity-card"><strong>Wrong call</strong><div class="small">The culprit remains hidden.</div></div>';
         }
         updateUI();
@@ -380,6 +433,7 @@
 
       inspectBtn.addEventListener('click', renderRoomOptions);
       suspectsBtn.addEventListener('click', renderSuspectOptions);
+      leadBtn.addEventListener('click', renderLeadOptions);
       crossBtn.addEventListener('click', crossReference);
       accuseBtn.addEventListener('click', accuse);
       restartBtn.addEventListener('click', () => {
@@ -390,6 +444,8 @@
           activeCase: 'Open',
           accusationUsed: false,
           crossReferenced: false,
+          leadStage: 0,
+          leadUnlocked: false,
         });
         setLog('The museum vault is still, but the air carries a faint smell of lavender, ozone, and old varnish. Your first move matters.');
         updateUI();
